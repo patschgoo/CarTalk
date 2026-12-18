@@ -104,7 +104,7 @@ class Speaker private constructor(private val ctx: Context) : TextToSpeech.OnIni
         }
     }
 
-    fun announce(m: IncomingMessage, includeHeader: Boolean = true) {
+    fun announce(m: IncomingMessage, includeHeader: Boolean = true, onDone: (() -> Unit)? = null) {
         val who = if (m.group != null) "${m.sender} in ${m.group}" else m.sender
         val parts = mutableListOf<Pair<String, Locale?>>()
         if (!Prefs.readContent(ctx) || SpokenText.looksLikeCode(m.text)) {
@@ -114,7 +114,7 @@ class Speaker private constructor(private val ctx: Context) : TextToSpeech.OnIni
             if (includeHeader) parts += "$who on ${m.appLabel} says:" to null
             parts += text to LanguageGuess.localeFor(text)
         }
-        say(parts)
+        say(parts, onDone = onDone)
     }
 
     /** While on hold, new announcements wait (used while you dictate a reply). */

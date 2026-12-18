@@ -259,6 +259,12 @@
             android:text="Voice" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchAsk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hands-free replies: after reading, ask &quot;Reply?&quot; and listen for yes, send or cancel" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchReadContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

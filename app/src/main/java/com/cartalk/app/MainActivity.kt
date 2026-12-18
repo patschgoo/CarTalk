@@ -124,6 +124,9 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             if (v && Prefs.carDevices(this).isEmpty()) chooseCar()
         }
         findViewById<View>(R.id.btnCar).setOnClickListener { chooseCar() }
+        val switchAsk = findViewById<MaterialSwitch>(R.id.switchAsk)
+        switchAsk.isChecked = Prefs.askToReply(this)
+        switchAsk.setOnCheckedChangeListener { _, v -> Prefs.setAskToReply(this, v) }
         val switchCalls = findViewById<MaterialSwitch>(R.id.switchCalls)
         switchCalls.isChecked = Prefs.announceCalls(this)
         switchCalls.setOnCheckedChangeListener { _, v -> Prefs.setAnnounceCalls(this, v) }

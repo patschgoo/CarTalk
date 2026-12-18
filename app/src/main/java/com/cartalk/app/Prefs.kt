@@ -107,4 +107,8 @@ object Prefs {
     /** True if the car switched CarTalk on, so leaving the car may switch it off again. */
     fun onByCar(c: Context) = sp(c).getBoolean(KEY_ON_BY_CAR, false)
     fun setOnByCar(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_ON_BY_CAR, v).apply()
+
+    /** After reading a message, ask "Reply?" and handle the whole reply by voice. */
+    fun askToReply(c: Context) = sp(c).getBoolean("ask_to_reply", true)
+    fun setAskToReply(c: Context, v: Boolean) = sp(c).edit().putBoolean("ask_to_reply", v).apply()
 }

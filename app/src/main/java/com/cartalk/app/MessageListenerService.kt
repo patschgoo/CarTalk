@@ -104,16 +104,22 @@ class MessageListenerService : NotificationListenerService() {
         if (messages.isEmpty() || !Prefs.isEnabled(this)) return
 
         val speaker = Speaker.get(this)
-        var lastId = -1
-        for (m in messages) {
+        val ids = messages.map { ReplyStore.put(it) }
+        val lastId = ids.last()
+        val newest = messages.last()
+        // After the last one is read, ask "Reply?" (hands-free mode).
+        val askAfter = Prefs.askToReply(this) && newest.canReply && FloatingButton.canShow(this) &&
+            !ReplyActivity.visible && !ComposeActivity.visible
+        messages.forEachIndexed { i, m ->
             val now = System.currentTimeMillis()
             val who = m.conversationKey + "|" + m.sender
-            speaker.announce(m, includeHeader = !(who == lastSpeaker && now - lastSpokenAt < 60_000))
+            val onDone: (() -> Unit)? = if (askAfter && i == messages.lastIndex) {
+                { FloatingButton.askReply(this, lastId, newest) }
+            } else null
+            speaker.announce(m, includeHeader = !(who == lastSpeaker && now - lastSpokenAt < 60_000), onDone = onDone)
             lastSpeaker = who
             lastSpokenAt = now
-            lastId = ReplyStore.put(m)
         }
-        val newest = messages.last()
         if (ComposeActivity.visible) {
             ComposeActivity.onNewMessage(lastId, newest)
             return

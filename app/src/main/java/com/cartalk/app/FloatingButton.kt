@@ -94,6 +94,35 @@ object FloatingButton {
         view = null
     }
 
+    /**
+     * Opens the reply panel in "Reply?" mode right after a message was read. Only if this is still
+     * the newest message, the phone is unlocked and no panel is open.
+     */
+    fun askReply(ctx: Context, id: Int, m: IncomingMessage) {
+        val app = ctx.applicationContext
+        main.post {
+            if (ReplyActivity.visible || ComposeActivity.visible) return@post
+            if (ReplyStore.latest()?.first != id) return@post
+            if (app.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) return@post
+            msgId = id
+            conversationKey = m.conversationKey
+            // The bubble is normally on screen now; Android needs that to allow opening the panel.
+            val pi = PendingIntent.getActivity(
+                app, 9, ReplyActivity.intent(app, id, m.conversationKey, ask = true),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val options = if (Build.VERSION.SDK_INT >= 34) {
+                ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                    .toBundle()
+            } else null
+            try {
+                pi.send(app, 0, null, null, null, null, options)
+            } catch (_: PendingIntent.CanceledException) {
+            }
+        }
+    }
+
     /** Opens the reply panel. The bubble must still be on screen at this moment: that is what allows the start. */
     private fun openReply(app: Context, compose: Boolean = msgId < 0) {
         val target = if (compose) ComposeActivity.intent(app) else ReplyActivity.intent(app, msgId, conversationKey)

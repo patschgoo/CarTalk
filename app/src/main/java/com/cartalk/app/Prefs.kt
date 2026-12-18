@@ -14,8 +14,10 @@ object Prefs {
     private const val KEY_READ_CONTENT = "read_content"
     private const val KEY_RATE = "speech_rate"
     private const val KEY_DELAY = "auto_send_seconds"
-    private const val KEY_BUBBLE_X = "bubble_x"
-    private const val KEY_BUBBLE_Y = "bubble_y"
+    private const val KEY_BUBBLE_X = "bubble_fx"
+    private const val KEY_BUBBLE_Y = "bubble_fy"
+    private const val KEY_ON_DEVICE = "prefer_on_device"
+    private const val KEY_ACCESS_TRIED = "access_tried"
 
     fun sp(c: Context): SharedPreferences =
         c.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -38,7 +40,7 @@ object Prefs {
     }
 
     fun selectedApps(c: Context): Set<String> =
-        sp(c).getStringSet(KEY_APPS, null) ?: KnownApps.packages.keys
+        sp(c).getStringSet(KEY_APPS, null) ?: KnownApps.defaultSelected
 
     fun setAppSelected(c: Context, pkg: String, selected: Boolean) {
         val set = HashSet(selectedApps(c))
@@ -64,12 +66,20 @@ object Prefs {
     fun setSpeechRate(c: Context, v: Float) = sp(c).edit().putFloat(KEY_RATE, v).apply()
 
     /** Seconds before a dictated reply is sent on its own. 0 = only send when Send is tapped. */
-    fun autoSendSeconds(c: Context) = sp(c).getInt(KEY_DELAY, 4)
+    fun autoSendSeconds(c: Context) = sp(c).getInt(KEY_DELAY, 5)
     fun setAutoSendSeconds(c: Context, v: Int) = sp(c).edit().putInt(KEY_DELAY, v).apply()
 
-    fun bubblePos(c: Context): Pair<Int, Int> =
-        sp(c).getInt(KEY_BUBBLE_X, 24) to sp(c).getInt(KEY_BUBBLE_Y, 600)
+    /** Floating button position as a fraction of the screen (0..1), so it survives rotation. Default: right edge, a bit below the middle. */
+    fun bubblePos(c: Context): Pair<Float, Float> =
+        sp(c).getFloat(KEY_BUBBLE_X, 1f) to sp(c).getFloat(KEY_BUBBLE_Y, 0.58f)
 
-    fun setBubblePos(c: Context, x: Int, y: Int) =
-        sp(c).edit().putInt(KEY_BUBBLE_X, x).putInt(KEY_BUBBLE_Y, y).apply()
+    fun setBubblePos(c: Context, fx: Float, fy: Float) =
+        sp(c).edit().putFloat(KEY_BUBBLE_X, fx).putFloat(KEY_BUBBLE_Y, fy).apply()
+
+    /** Use the phone's offline speech recognition when available, so your voice stays on the phone. */
+    fun preferOnDevice(c: Context) = sp(c).getBoolean(KEY_ON_DEVICE, true)
+    fun setPreferOnDevice(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_ON_DEVICE, v).apply()
+
+    fun accessTried(c: Context) = sp(c).getBoolean(KEY_ACCESS_TRIED, false)
+    fun setAccessTried(c: Context) = sp(c).edit().putBoolean(KEY_ACCESS_TRIED, true).apply()
 }

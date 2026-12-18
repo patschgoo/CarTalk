@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CarTalk</string>
+    <string name="shortcut_toggle_short">On / off</string>
+    <string name="shortcut_toggle_long">Turn CarTalk on or off</string>
+    <string name="shortcut_reply_short">Reply</string>
+    <string name="shortcut_reply_long">Reply to last message</string>
 </resources>

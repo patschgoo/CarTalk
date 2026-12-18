@@ -18,15 +18,39 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Write signing key from secrets
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.CARTALK_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cartalk.jks"
+            echo "CARTALK_KEYSTORE=$RUNNER_TEMP/cartalk.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing key secret set. Building with a throwaway debug key and not publishing."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build
+        env:
+          CARTALK_KEYSTORE_PASSWORD: ${{ secrets.CARTALK_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace --no-daemon
+
+      - name: Remove signing key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cartalk.jks"
+
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk CarTalk.apk
       - uses: actions/upload-artifact@v4
         with:
           name: CarTalk-apk
           path: CarTalk.apk
+
       - name: Publish "latest-build" release
+        if: steps.key.outputs.signed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

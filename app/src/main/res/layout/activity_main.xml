@@ -87,7 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="If Android says this setting is restricted: open App info, tap the ⋮ menu at the top right, choose Allow restricted settings, then come back and tap Allow again."
+            android:text="Android blocked this because CarTalk isn't from the Play Store. 1) Tap Open App info. 2) Tap ⋮ at the top right and choose Allow restricted settings. 3) Come back and tap Allow again."
             android:textAppearance="?attr/textAppearanceBodySmall" />
 
         <com.google.android.material.button.MaterialButton
@@ -135,6 +135,33 @@
 
         <LinearLayout style="@style/SetupRow">
             <TextView
+                android:id="@+id/tvBattery"
+                style="@style/SetupLabel"
+                android:text="Keep running in the background" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBattery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Allow" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvOemHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOem"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
                 style="@style/SetupLabel"
                 android:text="Quick on/off button in the pull-down menu" />
             <com.google.android.material.button.MaterialButton
@@ -178,6 +205,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Read the message text (off = only say who wrote)" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchOnDevice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Keep my voice on the phone (offline dictation when available)" />
 
         <TextView
             android:id="@+id/tvRate"

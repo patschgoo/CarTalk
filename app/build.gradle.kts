@@ -17,24 +17,28 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
-    // One fixed key so every new build installs over the previous one.
-    // It is only meant for sideloading, not for a store listing.
+    // The release key is never stored in the repository. CI writes it from GitHub secrets
+    // (CARTALK_KEYSTORE_B64 / CARTALK_KEYSTORE_PASSWORD) and passes its path here.
+    // Without it, builds are signed with the local debug key and can't update an installed copy.
+    val keystorePath = System.getenv("CARTALK_KEYSTORE")
+    val keystorePassword = System.getenv("CARTALK_KEYSTORE_PASSWORD")
+    val hasReleaseKey = !keystorePath.isNullOrBlank() && !keystorePassword.isNullOrBlank()
+
     signingConfigs {
-        create("sideload") {
-            storeFile = rootProject.file("keystore/cartalk.jks")
-            storePassword = "cartalk"
-            keyAlias = "cartalk"
-            keyPassword = "cartalk"
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = "cartalk"
+                keyPassword = keystorePassword
+            }
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("sideload")
-        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("sideload")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 

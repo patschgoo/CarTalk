@@ -9,6 +9,7 @@ class ActionReceiver : BroadcastReceiver() {
     companion object {
         const val TURN_OFF = "com.cartalk.app.TURN_OFF"
         const val STOP_TALKING = "com.cartalk.app.STOP_TALKING"
+        const val REPOST_STATUS = "com.cartalk.app.REPOST_STATUS"
 
         fun intent(ctx: Context, action: String): PendingIntent =
             PendingIntent.getBroadcast(
@@ -22,6 +23,7 @@ class ActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             TURN_OFF -> Prefs.setEnabled(context, false)
             STOP_TALKING -> Speaker.get(context).stop()
+            REPOST_STATUS -> Notifications.updateStatus(context)
         }
     }
 }

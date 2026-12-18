@@ -1,6 +1,7 @@
 package com.cartalk.app
 
 import android.app.ActivityOptions
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
@@ -11,6 +12,8 @@ import android.os.Bundle
 object ReplySender {
     /** Sends [text] through the chat app's own "Reply" notification button. */
     fun send(ctx: Context, m: IncomingMessage, text: String): Boolean {
+        // Never send from a locked phone: someone else could be holding it.
+        if (ctx.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return false
         val reply = ReplyStore.freshestReply(m) ?: return false
         val intent = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         val results = Bundle()
@@ -19,7 +22,7 @@ object ReplySender {
         if (Build.VERSION.SDK_INT >= 28) RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
         return try {
             reply.pendingIntent.send(ctx, 0, intent)
-            ReplyStore.markSent(text)
+            ReplyStore.markSent(m.conversationKey, text)
             true
         } catch (e: PendingIntent.CanceledException) {
             false

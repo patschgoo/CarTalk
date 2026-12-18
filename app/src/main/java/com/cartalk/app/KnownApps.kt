@@ -28,4 +28,13 @@ object KnownApps {
         "com.imo.android.imoim" to "imo",
         "com.skype.raider" to "Skype",
     )
+
+    /** Ticked by default: personal chat apps only. Social and work apps (Instagram, Slack…) are opt-in. */
+    val defaultSelected: Set<String> = setOf(
+        "com.whatsapp", "com.whatsapp.w4b",
+        "org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram",
+        "com.kakao.talk", "com.tencent.mm", "jp.naver.line.android", "com.facebook.orca",
+        "org.thoughtcrime.securesms", "com.viber.voip", "com.google.android.apps.messaging",
+        "com.samsung.android.messaging", "ch.threema.app", "com.zing.zalo",
+    )
 }

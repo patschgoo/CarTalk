@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CarTalk" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_light</item>
+        <item name="colorOnPrimary">#003062</item>
+        <item name="colorPrimaryContainer">#00468A</item>
+        <item name="colorOnPrimaryContainer">#D6E3FF</item>
+        <item name="colorSecondary">@color/brand_light</item>
+        <item name="colorOnSecondary">#003062</item>
+        <item name="colorSecondaryContainer">#00468A</item>
+        <item name="colorOnSecondaryContainer">#D6E3FF</item>
+        <item name="colorTertiary">@color/brand_light</item>
+    </style>
+</resources>

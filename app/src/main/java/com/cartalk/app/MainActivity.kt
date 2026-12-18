@@ -10,6 +10,7 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -40,6 +41,10 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
     private lateinit var tvNotif: TextView
     private lateinit var btnOverlay: MaterialButton
     private lateinit var tvOverlay: TextView
+    private lateinit var btnBattery: MaterialButton
+    private lateinit var tvBattery: TextView
+    private lateinit var tvOemHint: TextView
+    private lateinit var btnOem: MaterialButton
     private lateinit var appsContainer: LinearLayout
     private lateinit var btnShowAll: MaterialButton
     private var showAll = false
@@ -63,6 +68,10 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         tvNotif = findViewById(R.id.tvNotif)
         btnOverlay = findViewById(R.id.btnOverlay)
         tvOverlay = findViewById(R.id.tvOverlay)
+        btnBattery = findViewById(R.id.btnBattery)
+        tvBattery = findViewById(R.id.tvBattery)
+        tvOemHint = findViewById(R.id.tvOemHint)
+        btnOem = findViewById(R.id.btnOem)
         appsContainer = findViewById(R.id.appsContainer)
         btnShowAll = findViewById(R.id.btnShowAll)
 
@@ -71,8 +80,17 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             refresh()
         }
         btnAccess.setOnClickListener {
+            Prefs.setAccessTried(this)
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
+        btnBattery.setOnClickListener {
+            @Suppress("BatteryLife")
+            val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            try { startActivity(i) } catch (e: Exception) {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
+        setupOemHint()
         btnAppInfo.setOnClickListener {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
@@ -94,6 +112,10 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         val switchRead = findViewById<MaterialSwitch>(R.id.switchReadContent)
         switchRead.isChecked = Prefs.readContent(this)
         switchRead.setOnCheckedChangeListener { _, v -> Prefs.setReadContent(this, v) }
+
+        val switchOnDevice = findViewById<MaterialSwitch>(R.id.switchOnDevice)
+        switchOnDevice.isChecked = Prefs.preferOnDevice(this)
+        switchOnDevice.setOnCheckedChangeListener { _, v -> Prefs.setPreferOnDevice(this, v) }
 
         val tvRate = findViewById<TextView>(R.id.tvRate)
         val sliderRate = findViewById<Slider>(R.id.sliderRate)
@@ -124,7 +146,7 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             )
         }
         findViewById<View>(R.id.btnReplyLast).setOnClickListener {
-            startActivity(ReplyActivity.intent(this, -1))
+            startActivity(ReplyActivity.intent(this, -1, null))
         }
     }
 
@@ -158,12 +180,43 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         }
 
         setRow(tvAccess, btnAccess, "Notification access (to see new messages)", access)
-        tvRestricted.visibility = if (access) View.GONE else View.VISIBLE
-        btnAppInfo.visibility = if (access) View.GONE else View.VISIBLE
+        // The "restricted setting" block only shows up after the first try, so only explain it then.
+        val showRestricted = !access && Prefs.accessTried(this) && Build.VERSION.SDK_INT >= 33
+        tvRestricted.visibility = if (showRestricted) View.VISIBLE else View.GONE
+        btnAppInfo.visibility = if (showRestricted) View.VISIBLE else View.GONE
+        val pm = getSystemService(PowerManager::class.java)
+        setRow(tvBattery, btnBattery, "Keep running in the background", pm.isIgnoringBatteryOptimizations(packageName))
         setRow(tvMic, btnMic, "Microphone (for voice replies)", granted(Manifest.permission.RECORD_AUDIO))
         val notifOk = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)
-        setRow(tvNotif, btnNotif, "Show reply buttons", notifOk)
-        setRow(tvOverlay, btnOverlay, "Big mic button on top of Maps", FloatingButton.canShow(this))
+        setRow(tvNotif, btnNotif, "Notifications (backup Reply button)", notifOk)
+        setRow(tvOverlay, btnOverlay, "Floating mic button over Maps (\"Display over other apps\")", FloatingButton.canShow(this))
+    }
+
+    /** Extra steps for phone brands that stop background apps on their own. */
+    private fun setupOemHint() {
+        val brand = Build.MANUFACTURER.lowercase(Locale.ROOT)
+        val (hint, action) = when {
+            brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco") ->
+                "Xiaomi phones: also allow Autostart and \"Display pop-up windows while running in the background\" for CarTalk, or the mic button may do nothing." to
+                    Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", packageName)
+            brand.contains("samsung") ->
+                "Samsung phones: in Settings > Battery > Background usage limits, make sure CarTalk is not in Sleeping or Deep sleeping apps." to null
+            brand.contains("huawei") || brand.contains("honor") || brand.contains("oppo") ||
+                brand.contains("vivo") || brand.contains("realme") || brand.contains("oneplus") ->
+                "Your phone may stop apps in the background. In the battery settings, allow CarTalk to run in the background and to start automatically." to null
+            else -> return
+        }
+        tvOemHint.text = hint
+        tvOemHint.visibility = View.VISIBLE
+        if (action != null) {
+            btnOem.text = "Open Xiaomi permissions"
+            btnOem.visibility = View.VISIBLE
+            btnOem.setOnClickListener {
+                try { startActivity(action) } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                }
+            }
+        }
     }
 
     private fun setRow(label: TextView, button: MaterialButton, text: String, ok: Boolean) {

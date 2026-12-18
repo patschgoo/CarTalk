@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_power"
+        android:shortcutId="toggle"
+        android:shortcutShortLabel="@string/shortcut_toggle_short"
+        android:shortcutLongLabel="@string/shortcut_toggle_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.cartalk.app.ToggleActivity"
+            android:targetPackage="com.cartalk.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mic"
+        android:shortcutId="reply_last"
+        android:shortcutShortLabel="@string/shortcut_reply_short"
+        android:shortcutLongLabel="@string/shortcut_reply_long">
+        <intent
+            android:action="com.cartalk.app.REPLY_LAST"
+            android:targetClass="com.cartalk.app.ReplyActivity"
+            android:targetPackage="com.cartalk.app" />
+    </shortcut>
+</shortcuts>

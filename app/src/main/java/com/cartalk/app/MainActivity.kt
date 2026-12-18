@@ -41,6 +41,8 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
     private lateinit var tvNotif: TextView
     private lateinit var btnOverlay: MaterialButton
     private lateinit var tvOverlay: TextView
+    private lateinit var btnContacts: MaterialButton
+    private lateinit var tvContacts: TextView
     private lateinit var btnBattery: MaterialButton
     private lateinit var tvBattery: TextView
     private lateinit var tvOemHint: TextView
@@ -50,6 +52,14 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
     private var showAll = false
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
+    private val multiLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+    private val callPermissions = arrayOf(
+        Manifest.permission.READ_CONTACTS,
+        Manifest.permission.CALL_PHONE,
+        Manifest.permission.READ_PHONE_STATE,
+        Manifest.permission.READ_CALL_LOG,
+        Manifest.permission.ANSWER_PHONE_CALLS,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +78,8 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         tvNotif = findViewById(R.id.tvNotif)
         btnOverlay = findViewById(R.id.btnOverlay)
         tvOverlay = findViewById(R.id.tvOverlay)
+        btnContacts = findViewById(R.id.btnContacts)
+        tvContacts = findViewById(R.id.tvContacts)
         btnBattery = findViewById(R.id.btnBattery)
         tvBattery = findViewById(R.id.tvBattery)
         tvOemHint = findViewById(R.id.tvOemHint)
@@ -91,6 +103,17 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             }
         }
         setupOemHint()
+        btnContacts.setOnClickListener { multiLauncher.launch(callPermissions) }
+        findViewById<View>(R.id.btnCompose).setOnClickListener { startActivity(ComposeActivity.intent(this)) }
+        val switchAlways = findViewById<MaterialSwitch>(R.id.switchAlwaysBubble)
+        switchAlways.isChecked = Prefs.alwaysBubble(this)
+        switchAlways.setOnCheckedChangeListener { _, v ->
+            Prefs.setAlwaysBubble(this, v)
+            if (v) FloatingButton.showIdle(this, force = true) else FloatingButton.hide()
+        }
+        val switchCalls = findViewById<MaterialSwitch>(R.id.switchCalls)
+        switchCalls.isChecked = Prefs.announceCalls(this)
+        switchCalls.setOnCheckedChangeListener { _, v -> Prefs.setAnnounceCalls(this, v) }
         btnAppInfo.setOnClickListener {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
@@ -185,6 +208,7 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         tvRestricted.visibility = if (showRestricted) View.VISIBLE else View.GONE
         btnAppInfo.visibility = if (showRestricted) View.VISIBLE else View.GONE
         val pm = getSystemService(PowerManager::class.java)
+        setRow(tvContacts, btnContacts, "Contacts and calls (new messages, calls by voice)", callPermissions.all { granted(it) })
         setRow(tvBattery, btnBattery, "Keep running in the background", pm.isIgnoringBatteryOptimizations(packageName))
         setRow(tvMic, btnMic, "Microphone (for voice replies)", granted(Manifest.permission.RECORD_AUDIO))
         val notifOk = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)

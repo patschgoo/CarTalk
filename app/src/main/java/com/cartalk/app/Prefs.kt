@@ -18,6 +18,8 @@ object Prefs {
     private const val KEY_BUBBLE_Y = "bubble_fy"
     private const val KEY_ON_DEVICE = "prefer_on_device"
     private const val KEY_ACCESS_TRIED = "access_tried"
+    private const val KEY_ALWAYS_BUBBLE = "always_bubble"
+    private const val KEY_CALLS = "announce_calls"
 
     fun sp(c: Context): SharedPreferences =
         c.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -32,6 +34,7 @@ object Prefs {
         val speaker = Speaker.get(c)
         if (on) {
             speaker.say(listOf("CarTalk is on." to null))
+            FloatingButton.showIdle(c, force = true)
         } else {
             speaker.stop()
             FloatingButton.hide()
@@ -82,4 +85,11 @@ object Prefs {
 
     fun accessTried(c: Context) = sp(c).getBoolean(KEY_ACCESS_TRIED, false)
     fun setAccessTried(c: Context) = sp(c).edit().putBoolean(KEY_ACCESS_TRIED, true).apply()
+
+    /** Keep the floating mic button on screen the whole time CarTalk is on (for new messages and calls). */
+    fun alwaysBubble(c: Context) = sp(c).getBoolean(KEY_ALWAYS_BUBBLE, true)
+    fun setAlwaysBubble(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_ALWAYS_BUBBLE, v).apply()
+
+    fun announceCalls(c: Context) = sp(c).getBoolean(KEY_CALLS, true)
+    fun setAnnounceCalls(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_CALLS, v).apply()
 }

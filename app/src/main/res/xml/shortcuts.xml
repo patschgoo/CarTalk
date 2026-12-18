@@ -14,6 +14,17 @@
     <shortcut
         android:enabled="true"
         android:icon="@drawable/ic_shortcut_mic"
+        android:shortcutId="compose"
+        android:shortcutShortLabel="@string/shortcut_compose_short"
+        android:shortcutLongLabel="@string/shortcut_compose_long">
+        <intent
+            android:action="com.cartalk.app.COMPOSE"
+            android:targetClass="com.cartalk.app.ComposeActivity"
+            android:targetPackage="com.cartalk.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_mic"
         android:shortcutId="reply_last"
         android:shortcutShortLabel="@string/shortcut_reply_short"
         android:shortcutLongLabel="@string/shortcut_reply_long">

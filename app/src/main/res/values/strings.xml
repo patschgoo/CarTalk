@@ -5,4 +5,6 @@
     <string name="shortcut_toggle_long">Turn CarTalk on or off</string>
     <string name="shortcut_reply_short">Reply</string>
     <string name="shortcut_reply_long">Reply to last message</string>
+    <string name="shortcut_compose_short">Message / call</string>
+    <string name="shortcut_compose_long">New message or call by voice</string>
 </resources>

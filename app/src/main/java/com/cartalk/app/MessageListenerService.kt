@@ -1,7 +1,9 @@
 package com.cartalk.app
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.ComponentName
+import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -57,7 +59,45 @@ class MessageListenerService : NotificationListenerService() {
         return pkg in Prefs.selectedApps(this) || (isChat && Prefs.autoDetect(this))
     }
 
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (sbn.notification.category == Notification.CATEGORY_CALL) CallActivity.dismiss(sbn.key)
+    }
+
+    private val answerWords = Regex("""(answer|accept|annehmen|abnehmen|antworten|接听|받기|応答)""", RegexOption.IGNORE_CASE)
+    private val declineWords = Regex("""(decline|reject|dismiss|ablehnen|拒绝|거절|拒否)""", RegexOption.IGNORE_CASE)
+
+    /** WhatsApp / Telegram calls: announce and offer answer/decline. Returns true if it was a call notification. */
+    private fun handleCall(sbn: StatusBarNotification): Boolean {
+        val n = sbn.notification
+        if (n.category != Notification.CATEGORY_CALL) return false
+        val pkg = sbn.packageName
+        // Only chat apps; normal phone calls are handled by PhoneCallReceiver.
+        if (pkg == packageName || pkg !in KnownApps.packages) return true
+        if (!Prefs.isEnabled(this) || !Prefs.announceCalls(this)) return true
+        if (pkg !in Prefs.selectedApps(this) && !Prefs.autoDetect(this)) return true
+
+        var answer: PendingIntent? = null
+        var decline: PendingIntent? = null
+        if (Build.VERSION.SDK_INT >= 31) {
+            @Suppress("DEPRECATION")
+            answer = n.extras.getParcelable(Notification.EXTRA_ANSWER_INTENT) as? PendingIntent
+            @Suppress("DEPRECATION")
+            decline = n.extras.getParcelable(Notification.EXTRA_DECLINE_INTENT) as? PendingIntent
+        }
+        n.actions?.forEach { a ->
+            val title = a.title?.toString().orEmpty()
+            if (answer == null && answerWords.containsMatchIn(title)) answer = a.actionIntent
+            if (decline == null && declineWords.containsMatchIn(title)) decline = a.actionIntent
+        }
+        // No answer button means it's an ongoing call, not a ringing one.
+        val ans = answer ?: return true
+        val caller = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.takeIf { it.isNotBlank() } ?: "someone"
+        CallActivity.show(this, CallActivity.IncomingCall(sbn.key, caller, KnownApps.packages[pkg] ?: pkg, ans, decline))
+        return true
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (handleCall(sbn)) return
         if (!isRelevant(sbn)) return
         // Parse even while off, so switching on later doesn't read old messages.
         val messages = MessageParser.parse(this, sbn)
@@ -74,6 +114,10 @@ class MessageListenerService : NotificationListenerService() {
             lastId = ReplyStore.put(m)
         }
         val newest = messages.last()
+        if (ComposeActivity.visible) {
+            ComposeActivity.onNewMessage(lastId, newest)
+            return
+        }
         if (ReplyActivity.visible) {
             // Don't pull you away from the reply you're dictating; the panel shows a hint instead.
             ReplyActivity.onNewMessage(lastId, newest)

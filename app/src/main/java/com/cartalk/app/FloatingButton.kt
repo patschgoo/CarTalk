@@ -30,15 +30,46 @@ object FloatingButton {
     private var msgId = -1
     private var conversationKey: String? = null
     private val main = Handler(Looper.getMainLooper())
-    private val autoHide = Runnable { hide() }
+    /** After two minutes in "reply" mode, go back to the plain mic (if it stays on) or hide. */
+    private val autoHide = Runnable { backToIdleOrHide() }
+    private var appCtx: Context? = null
+    /** The x was tapped: stay hidden until the next message or until CarTalk is switched on again. */
+    private var dismissed = false
 
     fun canShow(ctx: Context) = Settings.canDrawOverlays(ctx)
 
+    /** The always-on mic for starting a new message or call. */
+    fun showIdle(ctx: Context, force: Boolean = false) {
+        val app = ctx.applicationContext
+        appCtx = app
+        if (force) dismissed = false
+        if (!canShow(app) || !Prefs.isEnabled(app) || !Prefs.alwaysBubble(app)) return
+        main.post {
+            if (dismissed || ReplyActivity.visible || ComposeActivity.visible) return@post
+            msgId = -1
+            conversationKey = null
+            val v = view ?: create(app) ?: return@post
+            v.findViewById<TextView>(R.id.bubbleLabel).text = "Message / call"
+            v.findViewById<View>(R.id.bubble).contentDescription = "Start a new message or call by voice"
+            main.removeCallbacks(autoHide)
+        }
+    }
+
+    private fun backToIdleOrHide() {
+        val app = appCtx
+        if (app != null && Prefs.isEnabled(app) && Prefs.alwaysBubble(app) && !dismissed) {
+            hideNow()
+            showIdle(app)
+        } else hide()
+    }
+
     fun show(ctx: Context, id: Int, m: IncomingMessage) {
         val app = ctx.applicationContext
+        appCtx = app
+        dismissed = false
         if (!canShow(app)) return
         main.post {
-            if (ReplyActivity.visible) return@post
+            if (ReplyActivity.visible || ComposeActivity.visible) return@post
             msgId = id
             conversationKey = m.conversationKey
             val v = view ?: create(app) ?: return@post
@@ -50,21 +81,24 @@ object FloatingButton {
     }
 
     fun hide() {
-        main.post {
-            main.removeCallbacks(autoHide)
-            val v = view ?: return@post
-            try {
-                v.context.getSystemService(WindowManager::class.java).removeView(v)
-            } catch (_: IllegalArgumentException) {
-            }
-            view = null
+        main.post { hideNow() }
+    }
+
+    private fun hideNow() {
+        main.removeCallbacks(autoHide)
+        val v = view ?: return
+        try {
+            v.context.getSystemService(WindowManager::class.java).removeView(v)
+        } catch (_: IllegalArgumentException) {
         }
+        view = null
     }
 
     /** Opens the reply panel. The bubble must still be on screen at this moment: that is what allows the start. */
-    private fun openReply(app: Context) {
+    private fun openReply(app: Context, compose: Boolean = msgId < 0) {
+        val target = if (compose) ComposeActivity.intent(app) else ReplyActivity.intent(app, msgId, conversationKey)
         val pi = PendingIntent.getActivity(
-            app, 7, ReplyActivity.intent(app, msgId, conversationKey),
+            app, if (compose) 8 else 7, target,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val options = if (Build.VERSION.SDK_INT >= 34) {
@@ -75,7 +109,7 @@ object FloatingButton {
         try {
             pi.send(app, 0, null, null, null, null, options)
         } catch (e: PendingIntent.CanceledException) {
-            app.startActivity(ReplyActivity.intent(app, msgId, conversationKey))
+            app.startActivity(target)
         }
         hide()
     }
@@ -112,22 +146,28 @@ object FloatingButton {
             y = (fy.coerceIn(0f, 1f) * maxY).toInt()
         }
 
-        v.findViewById<View>(R.id.bubbleClose).setOnClickListener { hide() }
+        v.findViewById<View>(R.id.bubbleClose).setOnClickListener { dismissed = true; hide() }
         val bubble = v.findViewById<View>(R.id.bubble)
         // TalkBack and keyboard users: a plain click also opens the panel.
         bubble.setOnClickListener { openReply(app) }
+        // Long-press: start a new message or call even while it's offering a reply.
+        bubble.setOnLongClickListener { openReply(app, compose = true); true }
         bubble.setOnTouchListener(object : View.OnTouchListener {
             var startX = 0; var startY = 0; var touchX = 0f; var touchY = 0f; var moved = false
+            var longPressed = false
+            val longPress = Runnable { if (!moved) { longPressed = true; bubble.performLongClick() } }
             override fun onTouch(view: View, e: MotionEvent): Boolean {
                 when (e.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         startX = lp.x; startY = lp.y; touchX = e.rawX; touchY = e.rawY; moved = false
+                        longPressed = false
                         view.alpha = 0.7f
+                        main.postDelayed(longPress, 600)
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val dx = e.rawX - touchX
                         val dy = e.rawY - touchY
-                        if (abs(dx) > 20 || abs(dy) > 20) moved = true
+                        if (abs(dx) > 20 || abs(dy) > 20) { moved = true; main.removeCallbacks(longPress) }
                         if (moved) {
                             val (w, h) = screenSize(wm)
                             lp.x = (startX + dx.toInt()).coerceIn(0, (w - v.width).coerceAtLeast(0))
@@ -137,7 +177,10 @@ object FloatingButton {
                     }
                     MotionEvent.ACTION_UP -> {
                         view.alpha = 1f
-                        if (moved) {
+                        main.removeCallbacks(longPress)
+                        if (longPressed) {
+                            // already handled
+                        } else if (moved) {
                             val (w, h) = screenSize(wm)
                             val mx = (w - v.width).coerceAtLeast(1)
                             val my = (h - v.height).coerceAtLeast(1)
@@ -146,7 +189,7 @@ object FloatingButton {
                             view.performClick()
                         }
                     }
-                    MotionEvent.ACTION_CANCEL -> view.alpha = 1f
+                    MotionEvent.ACTION_CANCEL -> { view.alpha = 1f; main.removeCallbacks(longPress) }
                 }
                 return true
             }

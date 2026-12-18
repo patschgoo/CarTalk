@@ -172,9 +172,12 @@ class ReplyActivity : AppCompatActivity(), RecognitionListener {
         recognizer?.cancel()
         setMode(if (draft != null) Mode.DRAFT else Mode.IDLE)
         Speaker.get(this).setHold(false)
-        newWhileOpen?.let { (id, m) ->
-            Notifications.showPrompt(this, id, m)
-            FloatingButton.show(this, id, m)
+        val pending = newWhileOpen
+        if (pending != null) {
+            Notifications.showPrompt(this, pending.first, pending.second)
+            FloatingButton.show(this, pending.first, pending.second)
+        } else {
+            FloatingButton.showIdle(this)
         }
         newWhileOpen = null
         newCount = 0

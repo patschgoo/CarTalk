@@ -65,8 +65,11 @@ object Notifications {
             .setContentIntent(open)
             // Android 14+ lets people swipe this away; put it back so the buttons stay reachable.
             .setDeleteIntent(ActionReceiver.intent(ctx, ActionReceiver.REPOST_STATUS))
-            .addAction(R.drawable.ic_mic, "Reply to last", replyIntent(ctx, -1, null))
-            .addAction(R.drawable.ic_stop, "Stop talking", ActionReceiver.intent(ctx, ActionReceiver.STOP_TALKING))
+            .addAction(
+                R.drawable.ic_mic, "New message",
+                PendingIntent.getActivity(ctx, 3, ComposeActivity.intent(ctx), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            )
+            .addAction(R.drawable.ic_replay, "Reply to last", replyIntent(ctx, -1, null))
             .addAction(R.drawable.ic_power, "Turn off", ActionReceiver.intent(ctx, ActionReceiver.TURN_OFF))
             .build()
         nm.notify(STATUS_ID, n)

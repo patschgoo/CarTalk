@@ -28,7 +28,7 @@ object Prefs {
 
     fun setEnabled(c: Context, on: Boolean) {
         if (isEnabled(c) == on) return
-        sp(c).edit().putBoolean(KEY_ENABLED, on).apply()
+        sp(c).edit().putBoolean(KEY_ENABLED, on).putBoolean("on_by_car", false).apply()
         Notifications.updateStatus(c)
         TileService.requestListeningState(c, ComponentName(c, ToggleTileService::class.java))
         val speaker = Speaker.get(c)
@@ -92,4 +92,19 @@ object Prefs {
 
     fun announceCalls(c: Context) = sp(c).getBoolean(KEY_CALLS, true)
     fun setAnnounceCalls(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_CALLS, v).apply()
+
+    private const val KEY_CAR_DEVICES = "car_devices"
+    private const val KEY_CAR_AUTO = "car_auto"
+    private const val KEY_ON_BY_CAR = "on_by_car"
+
+    /** Bluetooth addresses of the car(s) that switch CarTalk on and off. */
+    fun carDevices(c: Context): Set<String> = sp(c).getStringSet(KEY_CAR_DEVICES, emptySet()) ?: emptySet()
+    fun setCarDevices(c: Context, v: Set<String>) = sp(c).edit().putStringSet(KEY_CAR_DEVICES, HashSet(v)).apply()
+
+    fun carAuto(c: Context) = sp(c).getBoolean(KEY_CAR_AUTO, false)
+    fun setCarAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_CAR_AUTO, v).apply()
+
+    /** True if the car switched CarTalk on, so leaving the car may switch it off again. */
+    fun onByCar(c: Context) = sp(c).getBoolean(KEY_ON_BY_CAR, false)
+    fun setOnByCar(c: Context, v: Boolean) = sp(c).edit().putBoolean(KEY_ON_BY_CAR, v).apply()
 }

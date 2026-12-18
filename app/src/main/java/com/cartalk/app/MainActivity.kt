@@ -1,7 +1,10 @@
 package com.cartalk.app
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.StatusBarManager
+import android.bluetooth.BluetoothManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
@@ -53,6 +56,9 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
     private val multiLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+    private val btLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) chooseCar() else Toast.makeText(this, "CarTalk needs Nearby devices permission to see your car.", Toast.LENGTH_LONG).show()
+    }
     private val callPermissions = arrayOf(
         Manifest.permission.READ_CONTACTS,
         Manifest.permission.CALL_PHONE,
@@ -111,6 +117,13 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             Prefs.setAlwaysBubble(this, v)
             if (v) FloatingButton.showIdle(this, force = true) else FloatingButton.hide()
         }
+        val switchCar = findViewById<MaterialSwitch>(R.id.switchCar)
+        switchCar.isChecked = Prefs.carAuto(this)
+        switchCar.setOnCheckedChangeListener { _, v ->
+            Prefs.setCarAuto(this, v)
+            if (v && Prefs.carDevices(this).isEmpty()) chooseCar()
+        }
+        findViewById<View>(R.id.btnCar).setOnClickListener { chooseCar() }
         val switchCalls = findViewById<MaterialSwitch>(R.id.switchCalls)
         switchCalls.isChecked = Prefs.announceCalls(this)
         switchCalls.setOnCheckedChangeListener { _, v -> Prefs.setAnnounceCalls(this, v) }
@@ -208,12 +221,56 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         tvRestricted.visibility = if (showRestricted) View.VISIBLE else View.GONE
         btnAppInfo.visibility = if (showRestricted) View.VISIBLE else View.GONE
         val pm = getSystemService(PowerManager::class.java)
+        findViewById<TextView>(R.id.tvCar).text = carLabel()
         setRow(tvContacts, btnContacts, "Contacts and calls (new messages, calls by voice)", callPermissions.all { granted(it) })
         setRow(tvBattery, btnBattery, "Keep running in the background", pm.isIgnoringBatteryOptimizations(packageName))
         setRow(tvMic, btnMic, "Microphone (for voice replies)", granted(Manifest.permission.RECORD_AUDIO))
         val notifOk = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)
         setRow(tvNotif, btnNotif, "Notifications (backup Reply button)", notifOk)
         setRow(tvOverlay, btnOverlay, "Floating mic button over Maps (\"Display over other apps\")", FloatingButton.canShow(this))
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun chooseCar() {
+        if (Build.VERSION.SDK_INT >= 31 && !granted(Manifest.permission.BLUETOOTH_CONNECT)) {
+            btLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            return
+        }
+        val adapter = getSystemService(BluetoothManager::class.java)?.adapter
+        val devices = try { adapter?.bondedDevices?.toList() } catch (e: SecurityException) { null }.orEmpty()
+            .sortedBy { (it.name ?: it.address).lowercase() }
+        if (devices.isEmpty()) {
+            Toast.makeText(this, "No paired Bluetooth devices. Pair your car first in Bluetooth settings.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val chosen = Prefs.carDevices(this).toMutableSet()
+        val names = devices.map { it.name ?: it.address }.toTypedArray()
+        val checked = devices.map { it.address in chosen }.toBooleanArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Which one is your car?")
+            .setMultiChoiceItems(names, checked) { _, i, on ->
+                if (on) chosen.add(devices[i].address) else chosen.remove(devices[i].address)
+            }
+            .setPositiveButton("Done") { _, _ ->
+                Prefs.setCarDevices(this, chosen)
+                if (chosen.isNotEmpty()) Prefs.setCarAuto(this, true)
+                findViewById<MaterialSwitch>(R.id.switchCar).isChecked = Prefs.carAuto(this)
+                refresh()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun carLabel(): String {
+        val chosen = Prefs.carDevices(this)
+        if (chosen.isEmpty()) return "No car chosen"
+        val canRead = Build.VERSION.SDK_INT < 31 || granted(Manifest.permission.BLUETOOTH_CONNECT)
+        val names = if (canRead) try {
+            getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices
+                ?.filter { it.address in chosen }?.mapNotNull { it.name }
+        } catch (e: SecurityException) { null } else null
+        return "Car: " + (names?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "${chosen.size} device(s)")
     }
 
     /** Extra steps for phone brands that stop background apps on their own. */

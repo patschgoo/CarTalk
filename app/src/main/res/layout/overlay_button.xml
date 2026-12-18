@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="4dp">
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/bubble"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:layout_margin="6dp"
+            android:background="@drawable/bubble_circle"
+            android:contentDescription="Reply by voice"
+            android:elevation="6dp"
+            android:gravity="center"
+            android:text="🎤"
+            android:textSize="38sp" />
+
+        <TextView
+            android:id="@+id/bubbleClose"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|end"
+            android:background="@drawable/bubble_label"
+            android:contentDescription="Hide button"
+            android:elevation="8dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/bubbleLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bubble_label"
+        android:maxWidth="140dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="3dp"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp" />
+</LinearLayout>

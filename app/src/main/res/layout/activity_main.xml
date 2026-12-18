@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Reads your chat messages out loud while you drive, and lets you answer by voice."
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Read messages aloud"
+                        android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Off"
+                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchEnabled"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Setup -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Setup" />
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
+                android:id="@+id/tvAccess"
+                style="@style/SetupLabel"
+                android:text="Notification access" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccess"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Allow" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvRestricted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="If Android says this setting is restricted: open App info, tap the ⋮ menu at the top right, choose Allow restricted settings, then come back and tap Allow again."
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAppInfo"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open App info" />
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
+                android:id="@+id/tvMic"
+                style="@style/SetupLabel"
+                android:text="Microphone (for voice replies)" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Allow" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
+                android:id="@+id/tvNotif"
+                style="@style/SetupLabel"
+                android:text="Show reply buttons" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNotif"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Allow" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
+                android:id="@+id/tvOverlay"
+                style="@style/SetupLabel"
+                android:text="Big mic button on top of Maps" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Allow" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/SetupRow">
+            <TextView
+                style="@style/SetupLabel"
+                android:text="Quick on/off button in the pull-down menu" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddTile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Add" />
+        </LinearLayout>
+
+        <!-- Apps -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Apps to read" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchAuto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Also read any other chat app automatically" />
+
+        <LinearLayout
+            android:id="@+id/appsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShowAll"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Show all apps" />
+
+        <!-- Voice -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Voice" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchReadContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Read the message text (off = only say who wrote)" />
+
+        <TextView
+            android:id="@+id/tvRate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Speaking speed" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sliderRate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stepSize="0.1"
+            android:value="1.0"
+            android:valueFrom="0.5"
+            android:valueTo="2.0" />
+
+        <TextView
+            android:id="@+id/tvDelay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Auto-send reply after" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sliderDelay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stepSize="1"
+            android:value="4"
+            android:valueFrom="0"
+            android:valueTo="10" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTest"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Test voice" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReplyLast"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Reply to last" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Replies are sent as text that you dictate. WhatsApp and Telegram don't let other apps send voice messages for you, so to send a real voice message tap Open chat on the reply screen."
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+    </LinearLayout>
+</ScrollView>

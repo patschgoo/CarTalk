@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restricted_title">Android hat den Benachrichtigungszugriff blockiert?</string>
+    <string name="restricted_steps">Das ist normal bei Apps, die nicht aus dem Play Store kommen. CarTalk hat keinen Internetzugriff, deshalb verlässt nichts, was die App liest, dein Handy. So erlaubst du es:\n\n1. Tippe unten auf <b>App-Info öffnen</b>.\n2. Tippe oben rechts auf <b>⋮</b> und wähle <b>Eingeschränkte Einstellungen zulassen</b>. Bestätige mit PIN oder Fingerabdruck.\n3. Komm zurück und tippe auf <b>Benachrichtigungszugriff einschalten</b>, dann den Schalter bei CarTalk einschalten.\n\nKein ⋮-Eintrag? Versuch zuerst einmal den Schalter: Android bietet die Option erst an, nachdem es einmal blockiert hat.</string>
+    <string name="restricted_open_app_info">1. App-Info öffnen</string>
+    <string name="restricted_open_access">3. Benachrichtigungszugriff einschalten</string>
+</resources>

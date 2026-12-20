@@ -7,4 +7,8 @@
     <string name="shortcut_reply_long">Reply to last message</string>
     <string name="shortcut_compose_short">Message / call</string>
     <string name="shortcut_compose_long">New message or call by voice</string>
+    <string name="restricted_title">Android blocked notification access?</string>
+    <string name="restricted_steps">That\'s normal for apps not installed from the Play Store. CarTalk has no internet access, so nothing it reads ever leaves your phone. To allow it:\n\n1. Tap <b>Open App info</b> below.\n2. Tap <b>⋮</b> at the top right and choose <b>Allow restricted settings</b>. Confirm with your PIN or fingerprint.\n3. Come back here and tap <b>Turn on notification access</b>, then switch CarTalk on.\n\nNo ⋮ option? Try the switch once first: Android only offers it after blocking once.</string>
+    <string name="restricted_open_app_info">1. Open App info</string>
+    <string name="restricted_open_access">3. Turn on notification access</string>
 </resources>

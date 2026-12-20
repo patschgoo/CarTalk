@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
     private lateinit var btnAccess: MaterialButton
     private lateinit var tvAccess: TextView
     private lateinit var tvRestricted: TextView
+    private lateinit var cardRestricted: View
     private lateinit var btnAppInfo: MaterialButton
     private lateinit var btnMic: MaterialButton
     private lateinit var tvMic: TextView
@@ -77,6 +78,13 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         btnAccess = findViewById(R.id.btnAccess)
         tvAccess = findViewById(R.id.tvAccess)
         tvRestricted = findViewById(R.id.tvRestricted)
+        cardRestricted = findViewById(R.id.cardRestricted)
+        // Keep the bold step names from the string resource.
+        tvRestricted.text = getText(R.string.restricted_steps)
+        findViewById<View>(R.id.btnAccessAgain).setOnClickListener {
+            Prefs.setAccessTried(this)
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
         btnAppInfo = findViewById(R.id.btnAppInfo)
         btnMic = findViewById(R.id.btnMic)
         tvMic = findViewById(R.id.tvMic)
@@ -219,10 +227,11 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         }
 
         setRow(tvAccess, btnAccess, "Notification access (to see new messages)", access)
-        // The "restricted setting" block only shows up after the first try, so only explain it then.
-        val showRestricted = !access && Prefs.accessTried(this) && Build.VERSION.SDK_INT >= 33
-        tvRestricted.visibility = if (showRestricted) View.VISIBLE else View.GONE
-        btnAppInfo.visibility = if (showRestricted) View.VISIBLE else View.GONE
+        // Android 13+ blocks notification access for apps installed outside the Play Store until
+        // "Allow restricted settings" is turned on in App info. Show the guide from the start.
+        val showRestricted = !access && Build.VERSION.SDK_INT >= 33
+        cardRestricted.visibility = if (showRestricted) View.VISIBLE else View.GONE
+        btnAccess.visibility = if (access || showRestricted) View.GONE else View.VISIBLE
         val pm = getSystemService(PowerManager::class.java)
         findViewById<TextView>(R.id.tvCar).text = carLabel()
         setRow(tvContacts, btnContacts, "Contacts and calls (new messages, calls by voice)", callPermissions.all { granted(it) })

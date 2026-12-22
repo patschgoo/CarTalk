@@ -364,11 +364,31 @@
                 android:text="Reply to last" />
         </LinearLayout>
 
+        <!-- Recent activity -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Recent activity" />
+
+        <TextView
+            android:id="@+id/tvActivity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textIsSelectable="true" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClearActivity"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Clear list" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Replies are sent as text that you dictate. WhatsApp and Telegram don't let other apps send voice messages for you, so to send a real voice message tap Open chat on the reply screen."
+            android:text="Privacy: CarTalk has no internet access and never saves your messages. They stay in memory for a few minutes so you can reply. Login codes are never read out. Replies are sent as text you dictate; for a real voice message use Open chat after you've stopped."
             android:textAppearance="?attr/textAppearanceBodySmall" />
     </LinearLayout>
 </ScrollView>

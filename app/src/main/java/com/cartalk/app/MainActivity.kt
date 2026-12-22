@@ -117,6 +117,7 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
             }
         }
         setupOemHint()
+        findViewById<View>(R.id.btnClearActivity).setOnClickListener { ActivityLog.clear(this); showActivity() }
         btnContacts.setOnClickListener { multiLauncher.launch(callPermissions) }
         findViewById<View>(R.id.btnCompose).setOnClickListener { startActivity(ComposeActivity.intent(this)) }
         val switchAlways = findViewById<MaterialSwitch>(R.id.switchAlwaysBubble)
@@ -202,6 +203,7 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(this)
         refresh()
         buildAppList()
+        showActivity()
         Notifications.updateStatus(this)
     }
 
@@ -212,6 +214,18 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
 
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         if (key == Prefs.KEY_ENABLED) refresh()
+        if (key == "activity_log" || key == Prefs.KEY_ENABLED) showActivity()
+    }
+
+    /** What CarTalk did with recent notifications (app and outcome only, never message text). */
+    private fun showActivity() {
+        val header = buildString {
+            append(if (MessageListenerService.connected) "Notification access: connected" else "Notification access: NOT connected")
+            append("\nCarTalk: ").append(if (Prefs.isEnabled(this@MainActivity)) "on" else "off")
+        }
+        val lines = ActivityLog.lines(this)
+        findViewById<TextView>(R.id.tvActivity).text =
+            header + "\n\n" + (if (lines.isEmpty()) "Nothing yet. Ask someone to send you a message." else lines.joinToString("\n"))
     }
 
     private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED

@@ -60,7 +60,10 @@ class MessageListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (sbn.notification.category == Notification.CATEGORY_CALL) CallActivity.dismiss(sbn.key)
+        if (sbn.notification.category == Notification.CATEGORY_CALL) {
+            CallState.chatCallEnded(sbn.key)
+            CallActivity.dismiss(sbn.key)
+        }
     }
 
     private val answerWords = Regex("""(answer|accept|annehmen|abnehmen|antworten|接听|받기|応答)""", RegexOption.IGNORE_CASE)
@@ -71,6 +74,7 @@ class MessageListenerService : NotificationListenerService() {
         val n = sbn.notification
         if (n.category != Notification.CATEGORY_CALL) return false
         val pkg = sbn.packageName
+        if (pkg != packageName) CallState.chatCallStarted(sbn.key)
         // Only chat apps; normal phone calls are handled by PhoneCallReceiver.
         if (pkg == packageName || pkg !in KnownApps.packages) return true
         if (!Prefs.isEnabled(this) || !Prefs.announceCalls(this)) return true
@@ -98,10 +102,28 @@ class MessageListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (handleCall(sbn)) return
-        if (!isRelevant(sbn)) return
+        val pkg = sbn.packageName
+        if (pkg == packageName) return
+        val known = KnownApps.packages[pkg]
+        if (!isRelevant(sbn)) {
+            // Only explain skips for chat apps, so the list isn't full of other apps.
+            if (known != null && sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 &&
+                pkg !in Prefs.selectedApps(this)
+            ) ActivityLog.add(this, known, "skipped, this app isn't ticked in CarTalk")
+            return
+        }
+        val label = known ?: pkg
         // Parse even while off, so switching on later doesn't read old messages.
         val messages = MessageParser.parse(this, sbn)
-        if (messages.isEmpty() || !Prefs.isEnabled(this)) return
+        if (messages.isEmpty()) {
+            if (MessageParser.isChatNotification(sbn.notification)) ActivityLog.add(this, label, "no new message in this update")
+            return
+        }
+        if (!Prefs.isEnabled(this)) {
+            ActivityLog.add(this, label, "new message, not read because CarTalk was switched off")
+            return
+        }
+        ActivityLog.add(this, label, if (messages.size == 1) "new message, reading it" else "${messages.size} new messages, reading them")
 
         val speaker = Speaker.get(this)
         val ids = messages.map { ReplyStore.put(it) }

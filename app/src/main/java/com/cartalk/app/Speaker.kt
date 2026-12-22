@@ -151,13 +151,21 @@ class Speaker private constructor(private val ctx: Context) : TextToSpeech.OnIni
         }
     }
 
-    private fun inCall(): Boolean =
-        audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+    private var heldSince = 0L
+
+    private fun inCall(): Boolean {
+        val busy = CallState.inCall(ctx)
+        if (!busy) { heldSince = 0L; return false }
+        if (heldSince == 0L) heldSince = System.currentTimeMillis()
+        // Safety net: never hold messages for more than 15 minutes, even if the phone keeps saying "in call".
+        return System.currentTimeMillis() - heldSince < 15 * 60_000
+    }
 
     private fun route(req: Request) {
         when {
             req.priority -> speakNow(req)
             inCall() -> {
+                if (held.none { !it.priority }) ActivityLog.add(ctx, "CarTalk", "waiting until your call ends")
                 held.add(req)
                 heldForCall = true
                 main.removeCallbacks(callCheck)
@@ -217,6 +225,7 @@ class Speaker private constructor(private val ctx: Context) : TextToSpeech.OnIni
 
     /** The voice engine failed: run every waiting callback, free the engine and start fresh next time. */
     private fun fail() {
+        ActivityLog.add(ctx, "CarTalk", "the phone's voice engine (text-to-speech) failed. Check Settings > Text-to-speech")
         state = State.FAILED
         val pending = waitingForInit.mapNotNull { it.onDone } + held.mapNotNull { it.onDone } + callbacks.values
         waitingForInit.clear(); held.clear(); callbacks.clear()

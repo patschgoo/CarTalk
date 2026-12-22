@@ -114,8 +114,8 @@ class MessageListenerService : NotificationListenerService() {
         }
         val label = known ?: pkg
         // Parse even while off, so switching on later doesn't read old messages.
-        val messages = MessageParser.parse(this, sbn)
-        if (messages.isEmpty()) {
+        val allMessages = MessageParser.parse(this, sbn)
+        if (allMessages.isEmpty()) {
             if (MessageParser.isChatNotification(sbn.notification)) ActivityLog.add(this, label, "no new message in this update")
             return
         }
@@ -123,6 +123,11 @@ class MessageListenerService : NotificationListenerService() {
             ActivityLog.add(this, label, "new message, not read because CarTalk was switched off")
             return
         }
+        if (!Prefs.readGroups(this) && allMessages.all { it.group != null }) {
+            ActivityLog.add(this, label, "group message skipped (group chats are switched off)")
+            return
+        }
+        val messages = if (Prefs.readGroups(this)) allMessages else allMessages.filter { it.group == null }
         ActivityLog.add(this, label, if (messages.size == 1) "new message, reading it" else "${messages.size} new messages, reading them")
 
         val speaker = Speaker.get(this)

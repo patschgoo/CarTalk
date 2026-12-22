@@ -255,6 +255,19 @@ class ComposeActivity : AppCompatActivity() {
         channel = parsed.channel
         draft = parsed.message
         candidates = Contacts.search(this, parsed.name)
+        // No app named, so the name and the message run together: "Message Sebastian hello how are you".
+        // Try the longest start of the sentence that matches a contact; the rest is the message.
+        if (candidates.isEmpty() && action == Action.MESSAGE && draft == null) {
+            val words = parsed.name.split(Regex("""\s+"""))
+            for (k in (words.size - 1).coerceAtMost(3) downTo 1) {
+                val found = Contacts.search(this, words.take(k).joinToString(" "))
+                if (found.isNotEmpty()) {
+                    candidates = found
+                    draft = words.drop(k).joinToString(" ").trimStart(',', ':').trim().ifEmpty { null }
+                    break
+                }
+            }
+        }
         if (candidates.isEmpty()) {
             prompt("I couldn't find ${parsed.name} in your contacts. Who should it be?")
             return
@@ -391,7 +404,9 @@ class ComposeActivity : AppCompatActivity() {
             ChatLauncher.call(this, c, ch)
         } else {
             ChatLauncher.openChatWithText(this, c, ch, draft.orEmpty()).also { opened ->
-                if (opened) Speaker.get(this).say(listOf("Tap send in ${ch.label}." to null), priority = true)
+                if (opened && !ChatLauncher.willAutoSend(this, ch)) {
+                    Speaker.get(this).say(listOf("Tap send in ${ch.label}." to null), priority = true)
+                }
             }
         }
         if (!ok) {

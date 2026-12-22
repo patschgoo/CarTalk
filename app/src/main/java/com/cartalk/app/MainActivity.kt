@@ -136,6 +136,22 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         val switchAsk = findViewById<MaterialSwitch>(R.id.switchAsk)
         switchAsk.isChecked = Prefs.askToReply(this)
         switchAsk.setOnCheckedChangeListener { _, v -> Prefs.setAskToReply(this, v) }
+        val switchGroups = findViewById<MaterialSwitch>(R.id.switchGroups)
+        switchGroups.isChecked = Prefs.readGroups(this)
+        switchGroups.setOnCheckedChangeListener { _, v -> Prefs.setReadGroups(this, v) }
+
+        val switchAutoSend = findViewById<MaterialSwitch>(R.id.switchAutoSend)
+        switchAutoSend.isChecked = Prefs.autoSend(this)
+        switchAutoSend.setOnCheckedChangeListener { _, v ->
+            Prefs.setAutoSend(this, v)
+            if (v && !AutoSendService.isEnabled(this)) explainAutoSend()
+            refresh()
+        }
+        val switchBack = findViewById<MaterialSwitch>(R.id.switchBackToMaps)
+        switchBack.isChecked = Prefs.backToMaps(this)
+        switchBack.setOnCheckedChangeListener { _, v -> Prefs.setBackToMaps(this, v) }
+        findViewById<TextView>(R.id.tvAutoSend).setOnClickListener { explainAutoSend() }
+
         val switchCalls = findViewById<MaterialSwitch>(R.id.switchCalls)
         switchCalls.isChecked = Prefs.announceCalls(this)
         switchCalls.setOnCheckedChangeListener { _, v -> Prefs.setAnnounceCalls(this, v) }
@@ -248,12 +264,38 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         btnAccess.visibility = if (access || showRestricted) View.GONE else View.VISIBLE
         val pm = getSystemService(PowerManager::class.java)
         findViewById<TextView>(R.id.tvCar).text = carLabel()
+        findViewById<TextView>(R.id.tvAutoSend).text = when {
+            !Prefs.autoSend(this) -> "Off: CarTalk opens the chat with your text and you tap Send."
+            AutoSendService.isEnabled(this) -> "✓ On: CarTalk presses Send for you."
+            else -> "Needs the auto-send helper switched on in Android's Accessibility settings. Tap here for steps."
+        }
         setRow(tvContacts, btnContacts, "Contacts and calls (new messages, calls by voice)", callPermissions.all { granted(it) })
         setRow(tvBattery, btnBattery, "Keep running in the background", pm.isIgnoringBatteryOptimizations(packageName))
         setRow(tvMic, btnMic, "Microphone (for voice replies)", granted(Manifest.permission.RECORD_AUDIO))
         val notifOk = Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)
         setRow(tvNotif, btnNotif, "Notifications (backup Reply button)", notifOk)
         setRow(tvOverlay, btnOverlay, "Floating mic button over Maps (\"Display over other apps\")", FloatingButton.canShow(this))
+    }
+
+    /** Auto-send needs Android's Accessibility switch for the CarTalk helper. Explain, then open the settings. */
+    private fun explainAutoSend() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Turn on the auto-send helper")
+            .setMessage(
+                "WhatsApp and Telegram don't let apps send messages for you, so CarTalk uses a small " +
+                    "Accessibility helper that taps Send right after it opens the chat with your message.\n\n" +
+                    "It can only see WhatsApp and Telegram, and only acts in the 15 seconds after you send a message with CarTalk.\n\n" +
+                    "1. Tap Open settings.\n2. Find \"CarTalk auto-send\" (sometimes under Installed apps or Downloaded apps) and switch it on.\n" +
+                    "3. If Android says it's restricted, use App info → ⋮ → Allow restricted settings first, just like for notification access."
+            )
+            .setPositiveButton("Open settings") { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNeutralButton("Open App info") { _, _ ->
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            }
+            .setNegativeButton("Not now", null)
+            .show()
     }
 
     @SuppressLint("MissingPermission")

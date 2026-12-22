@@ -4,4 +4,5 @@
     <string name="restricted_steps">Das ist normal bei Apps, die nicht aus dem Play Store kommen. CarTalk hat keinen Internetzugriff, deshalb verlässt nichts, was die App liest, dein Handy. So erlaubst du es:\n\n1. Tippe unten auf <b>App-Info öffnen</b>.\n2. Tippe oben rechts auf <b>⋮</b> und wähle <b>Eingeschränkte Einstellungen zulassen</b>. Bestätige mit PIN oder Fingerabdruck.\n3. Komm zurück und tippe auf <b>Benachrichtigungszugriff einschalten</b>, dann den Schalter bei CarTalk einschalten.\n\nKein ⋮-Eintrag? Versuch zuerst einmal den Schalter: Android bietet die Option erst an, nachdem es einmal blockiert hat.</string>
     <string name="restricted_open_app_info">1. App-Info öffnen</string>
     <string name="restricted_open_access">3. Benachrichtigungszugriff einschalten</string>
+    <string name="auto_send_description">Lässt CarTalk in WhatsApp oder Telegram auf Senden tippen, direkt nachdem es einen Chat mit deiner diktierten Nachricht geöffnet hat. Es sieht nur WhatsApp und Telegram und handelt nur in den 15 Sekunden, nachdem du mit CarTalk eine Nachricht verschickst.</string>
 </resources>

@@ -111,4 +111,16 @@ object Prefs {
     /** After reading a message, ask "Reply?" and handle the whole reply by voice. */
     fun askToReply(c: Context) = sp(c).getBoolean("ask_to_reply", true)
     fun setAskToReply(c: Context, v: Boolean) = sp(c).edit().putBoolean("ask_to_reply", v).apply()
+
+    /** Read group chats too, or only one-to-one chats. */
+    fun readGroups(c: Context) = sp(c).getBoolean("read_groups", true)
+    fun setReadGroups(c: Context, v: Boolean) = sp(c).edit().putBoolean("read_groups", v).apply()
+
+    /** Press Send in WhatsApp/Telegram automatically for new messages (needs the Accessibility helper). Off by default. */
+    fun autoSend(c: Context) = sp(c).getBoolean("auto_send", false)
+    fun setAutoSend(c: Context, v: Boolean) = sp(c).edit().putBoolean("auto_send", v).apply()
+
+    /** After auto-sending, go back to Google Maps. */
+    fun backToMaps(c: Context) = sp(c).getBoolean("back_to_maps", true)
+    fun setBackToMaps(c: Context, v: Boolean) = sp(c).edit().putBoolean("back_to_maps", v).apply()
 }

@@ -58,16 +58,44 @@ object ComposeCommand {
                 m.range.first == 0 && w == "phone" -> null
                 else -> Channel.PHONE
             }
-            if (channel != null) t = t.removeRange(m.range)
+            if (channel != null) {
+                // "Message Sebastian on WhatsApp, hello how are you": everything after the app is the message.
+                val after = t.substring(m.range.last + 1).trim().trimStart(',', ':', '-').trim()
+                val nameBefore = cleanName(t.substring(0, m.range.first))
+                val afterIsFiller = Regex("""^(?:a\s+|an\s+|eine\s+)?(?:message|text|nachricht|sprachnachricht|voice)\b""", RegexOption.IGNORE_CASE)
+                    .containsMatchIn(after)
+                if (message == null && action == Action.MESSAGE && nameBefore.isNotEmpty() && !afterIsFiller &&
+                    after.split(Regex("""\s+""")).size >= 2
+                ) {
+                    message = after
+                    t = t.substring(0, m.range.first)
+                } else {
+                    t = t.removeRange(m.range)
+                }
+            }
         }
-        // "send a WhatsApp message to Anna" leaves "send a  message to Anna"
-        t = t.replace(Regex("""\s+"""), " ").trim()
-        t = leading.replace(t, "")
+        t = cleanName(t)
+        if (t.isEmpty()) return null
+        return Parsed(action, t, channel, message)
+    }
+
+    private val wantPrefix = Regex(
+        """^(?:(?:hey|ok|okay|please|bitte)\s+)*(?:i\s+want\s+to|i'd\s+like\s+to|i\s+would\s+like\s+to|can\s+you|could\s+you|ich\s+(?:möchte|will|würde\s+gern(?:e)?)|kannst\s+du)\s+""",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** Strips command words around the name: "send a  message to Anna" -> "Anna". */
+    private fun cleanName(raw: String): String {
+        var t = raw.replace(Regex("""\s+"""), " ").trim().trimEnd(',', ':')
+        t = wantPrefix.replace(t, "")
+        t = leading.replace("$t ", "").trim()
+        if (Regex("""^(?:send|message|text|write|tell|schreib\w*|sende?|nachricht)$""", RegexOption.IGNORE_CASE).matches(t)) return ""
         t = fillerAfterName.replace(t, "").trim()
         // "to Anna" / "an Anna"
         t = t.replace(Regex("""^(?:to|an)\s+""", RegexOption.IGNORE_CASE), "").trim()
-        if (t.isEmpty()) return null
-        return Parsed(action, t, channel, message)
+        // German word order: "Sebastian eine Nachricht schreiben/schicken"
+        t = t.replace(Regex("""\s+(?:eine\s+)?(?:nachricht|sprachnachricht)?\s*(?:schreiben|schicken|senden)$""", RegexOption.IGNORE_CASE), "").trim()
+        return t
     }
 
     /** Lowercase without accents, for comparing names ("Müller" == "muller"). */

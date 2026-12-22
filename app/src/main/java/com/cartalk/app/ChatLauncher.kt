@@ -27,8 +27,16 @@ object ChatLauncher {
             }
             Channel.PHONE -> Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:+${c.digits}")).putExtra("sms_body", text)
         }
-        return start(ctx, intent)
+        val auto = willAutoSend(ctx, channel) && text.isNotBlank()
+        if (auto) AutoSendService.arm(setOfNotNull(intent.`package`), text)
+        val ok = start(ctx, intent)
+        if (!ok && auto) AutoSendService.disarm()
+        return ok
     }
+
+    /** True if the optional auto-send helper will press Send for this app. */
+    fun willAutoSend(ctx: Context, channel: Channel) =
+        channel != Channel.PHONE && Prefs.autoSend(ctx) && AutoSendService.isEnabled(ctx)
 
     fun canCallDirectly(ctx: Context) =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED

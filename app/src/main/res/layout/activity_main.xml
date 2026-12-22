@@ -235,6 +235,25 @@
             android:text="Keep the mic button on screen while CarTalk is on" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchAutoSend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Send new messages automatically (no tap on Send)" />
+
+        <TextView
+            android:id="@+id/tvAutoSend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchBackToMaps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Go back to Google Maps after sending" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchCalls"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -273,6 +292,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Also read any other chat app automatically" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchGroups"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Read group chats too (off = only one-to-one chats)" />
 
         <LinearLayout
             android:id="@+id/appsContainer"

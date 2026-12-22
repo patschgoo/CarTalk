@@ -11,4 +11,5 @@
     <string name="restricted_steps">That\'s normal for apps not installed from the Play Store. CarTalk has no internet access, so nothing it reads ever leaves your phone. To allow it:\n\n1. Tap <b>Open App info</b> below.\n2. Tap <b>⋮</b> at the top right and choose <b>Allow restricted settings</b>. Confirm with your PIN or fingerprint.\n3. Come back here and tap <b>Turn on notification access</b>, then switch CarTalk on.\n\nNo ⋮ option? Try the switch once first: Android only offers it after blocking once.</string>
     <string name="restricted_open_app_info">1. Open App info</string>
     <string name="restricted_open_access">3. Turn on notification access</string>
+    <string name="auto_send_description">Lets CarTalk press Send in WhatsApp or Telegram right after it opened a chat with your dictated message. It can only see WhatsApp and Telegram, and only acts within 15 seconds after you send a message with CarTalk.</string>
 </resources>
